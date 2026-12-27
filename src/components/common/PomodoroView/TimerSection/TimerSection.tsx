@@ -2,6 +2,7 @@ import { TimerType } from '../../../../hooks/useTimerType.ts'
 import TimerStateButton from './PomodoroStateButton.tsx'
 import TimerControlButton from './TimerControlButton.tsx'
 import { Timer } from '../../../../hooks/useTimer.ts'
+import SkipTimerButton from './SkipTimerButton.tsx'
 
 export type TimerSectionProps = {
   timer: Timer
@@ -17,7 +18,7 @@ function TimerSection(props: TimerSectionProps) {
   return (
     <section className="flex justify-center">
       {' '}
-      <div className="max-w-121 flex-1 pt-12 pb-8 flex flex-col items-center gap-16 rounded-lg bg-neutral-600">
+      <div className="max-w-121 flex-1 pt-12 pb-8 flex flex-col items-center gap-12 rounded-lg bg-neutral-600">
         <div
           role="radiogroup"
           aria-label="Pomodoro timer state"
@@ -54,22 +55,28 @@ function TimerSection(props: TimerSectionProps) {
         <p className="text-8xl sm:text-9xl font-bold text-center">
           {formattedTime}
         </p>
-        <TimerControlButton
-          running={timer.isRunning}
-          paused={timer.isPaused}
-          secondsLeft={timer.secondsLeft}
-          onClick={() => {
-            if (timer.isRunning && timer.isPaused) {
-              timer.resume()
-            }
-            if (timer.isRunning && !timer.isPaused) {
-              timer.pause()
-            }
-            if (!timer.isRunning) {
-              timer.start()
-            }
-          }}
-        />
+        <div className="w-full flex items-center">
+          <div className="flex-1" />
+          <TimerControlButton
+            running={timer.isRunning}
+            paused={timer.isPaused}
+            secondsLeft={timer.secondsLeft}
+            onClick={() => {
+              if (timer.isRunning && timer.isPaused) {
+                timer.resume()
+              }
+              if (timer.isRunning && !timer.isPaused) {
+                timer.pause()
+              }
+              if (!timer.isRunning) {
+                timer.start()
+              }
+            }}
+          />
+          <div className="flex-1 flex">
+            <SkipTimerButton onClick={undefined} hidden={!timer.isRunning} />
+          </div>
+        </div>
       </div>
     </section>
   )
