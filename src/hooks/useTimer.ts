@@ -1,5 +1,5 @@
 import useTimerType, { TimerType } from './useTimerType.ts'
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import useSettings from './../contexts/settings.tsx'
 import useTimerFinish from './useTimerFinish.ts'
 import { useSessionStorage } from 'usehooks-ts'
@@ -193,6 +193,40 @@ export default function useTimer() {
     )
   }
 
+  const finishTimer = useCallback(() => {
+    setStartTimestamp(null)
+
+    if (timerType == TimerType.WORK) {
+      setPomodoroCount((val) => val + 1)
+    }
+
+    const newState = setTimerTypeToNext(pomodoroCount)
+    const newDurationS = getDurationS(
+      workDurationS,
+      shortBreakDurationS,
+      longBreakDurationS,
+      newState
+    )
+    setSecondsLeft(newDurationS)
+
+    handleTimerFinish(timerType, newState, pomodoroCount)
+  }, [
+    setStartTimestamp,
+    setPomodoroCount,
+    timerType,
+    pomodoroCount,
+    setTimerTypeToNext,
+    workDurationS,
+    shortBreakDurationS,
+    longBreakDurationS,
+    handleTimerFinish,
+  ])
+
+  function skip() {
+    if (startTimestamp === null) return
+    finishTimer()
+  }
+
   // useEffect(() => {
   //   if (endTime) return
   //   setSecondsLeft(
@@ -218,25 +252,6 @@ export default function useTimer() {
       return
     }
 
-    function handleFinish() {
-      setStartTimestamp(null)
-
-      if (timerType == TimerType.WORK) {
-        setPomodoroCount((val) => val + 1)
-      }
-
-      const newState = setTimerTypeToNext(pomodoroCount)
-      const newDurationS = getDurationS(
-        workDurationS,
-        shortBreakDurationS,
-        longBreakDurationS,
-        newState
-      )
-      setSecondsLeft(newDurationS)
-
-      handleTimerFinish(timerType, newState, pomodoroCount)
-    }
-
     function updateTimeLeft() {
       if (!startTimestamp || pausedMsLeft) {
         if (intervalRef.current) clearInterval(intervalRef.current)
@@ -252,7 +267,7 @@ export default function useTimer() {
       )
       if (newSecondsLeft <= 0) {
         if (intervalRef.current) clearInterval(intervalRef.current)
-        handleFinish()
+        finishTimer()
         return
       }
       setSecondsLeft(newSecondsLeft)
@@ -272,6 +287,7 @@ export default function useTimer() {
     pomodoroCount,
     handleTimerFinish,
     setTimerTypeToNext,
+    finishTimer,
   ])
 
   const finishTimestamp = startTimestamp
@@ -304,6 +320,7 @@ export default function useTimer() {
     pause,
     resume,
     reset,
+    skip,
     onTimerFinish,
   }
 }

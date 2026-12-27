@@ -74,7 +74,7 @@ function TimerSection(props: TimerSectionProps) {
             }}
           />
           <div className="flex-1 flex">
-            <SkipTimerButton onClick={undefined} hidden={!timer.isRunning} />
+            <SkipTimerButton onClick={timer.skip} hidden={!timer.isRunning} />
           </div>
         </div>
       </div>
