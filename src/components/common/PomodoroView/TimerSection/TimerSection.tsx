@@ -3,12 +3,14 @@ import TimerStateButton from './PomodoroStateButton.tsx'
 import TimerControlButton from './TimerControlButton.tsx'
 import { Timer } from '../../../../hooks/useTimer.ts'
 import SkipTimerButton from './SkipTimerButton.tsx'
+import useSettings from '../../../../contexts/settings.tsx'
 
 export type TimerSectionProps = {
   timer: Timer
 }
 
 function TimerSection(props: TimerSectionProps) {
+  const { timer_skipping_enabled: timerSkippingEnabled } = useSettings()
   const { timer } = props
   const minutes = Math.floor(timer.secondsLeft / 60)
   const seconds = timer.secondsLeft % 60
@@ -74,7 +76,10 @@ function TimerSection(props: TimerSectionProps) {
             }}
           />
           <div className="flex-1 flex">
-            <SkipTimerButton onClick={timer.skip} hidden={!timer.isRunning} />
+            <SkipTimerButton
+              onClick={timer.skip}
+              hidden={!timerSkippingEnabled || !timer.isRunning}
+            />
           </div>
         </div>
       </div>

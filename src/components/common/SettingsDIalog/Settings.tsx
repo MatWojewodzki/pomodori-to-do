@@ -34,6 +34,9 @@ function Settings(props: SettingsFormProps) {
   const [autoSwitchActiveTask, setAutoSwitchActiveTask] = useState(
     settings.auto_switch_active_task
   )
+  const [timerSkippingEnabled, setTimerSkippingEnabled] = useState(
+    settings.timer_skipping_enabled
+  )
 
   const queryClient = useQueryClient()
   const mutation = useMutation({
@@ -54,6 +57,7 @@ function Settings(props: SettingsFormProps) {
         pomodori_between_long_breaks: pomodoriBetweenLongBreaks,
         notifications_enabled: notificationsEnabled,
         auto_switch_active_task: autoSwitchActiveTask,
+        timer_skipping_enabled: timerSkippingEnabled,
       },
     })
   }
@@ -82,6 +86,11 @@ function Settings(props: SettingsFormProps) {
             value={pomodoriBetweenLongBreaks}
             setValue={setPomodoriBetweenLongBreaks}
             minValue={1}
+          />
+          <SwitchSetting
+            label="Enable timer skipping"
+            value={timerSkippingEnabled}
+            setValue={setTimerSkippingEnabled}
           />
         </SettingsSection>
         <SettingsSection title="Tasks">
