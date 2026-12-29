@@ -79,6 +79,7 @@ pub fn run() -> Result<(), AppError> {
             task::command::move_task,
             settings::command::get_settings,
             settings::command::set_settings,
+            settings::command::get_default_settings,
         ])
         .run(tauri::generate_context!())
         .map_err(|err| StartupError::Other(err.to_string()))?;

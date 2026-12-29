@@ -6,10 +6,11 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import settingsService from '../../../services/tauri/settings.ts'
 import SettingsSection from './SettingsSection.tsx'
 import SwitchSetting from './SwitchSetting.tsx'
-import useSettings from '../../../contexts/settings.tsx'
+import useSettings, { useDefaultSettings } from '../../../contexts/settings.tsx'
 import PrimaryDialogButton from '../dialog/PrimaryDialogButton.tsx'
 import SecondaryDialogButton from '../dialog/SecondaryDialogButton.tsx'
 import DialogFooter from '../dialog/DialogFooter.tsx'
+import DangerDialogButton from '../dialog/DangerDialogButton.tsx'
 
 type SettingsFormProps = {
   closeDialog: () => void
@@ -17,6 +18,7 @@ type SettingsFormProps = {
 
 function Settings(props: SettingsFormProps) {
   const settings = useSettings()
+  const defaultSettings = useDefaultSettings()
 
   const [workDuration, setWorkDuration] = useState(settings.work_duration)
   const [shortBreakDuration, setShortBreakDuration] = useState(
@@ -40,6 +42,21 @@ function Settings(props: SettingsFormProps) {
   const [timerAutoStartEnabled, setTimerAutoStartEnabled] = useState(
     settings.timer_auto_start_enabled
   )
+
+  const [resetKey, setResetKey] = useState(0)
+
+  function setSettingsToDefault() {
+    setWorkDuration(defaultSettings.work_duration)
+    setShortBreakDuration(defaultSettings.short_break_duration)
+    setLongBreakDuration(defaultSettings.long_break_duration)
+    setPomodoriBetweenLongBreaks(defaultSettings.pomodori_between_long_breaks)
+    setNotificationsEnabled(defaultSettings.notifications_enabled)
+    setAutoSwitchActiveTask(defaultSettings.auto_switch_active_task)
+    setTimerSkippingEnabled(defaultSettings.timer_skipping_enabled)
+    setTimerAutoStartEnabled(defaultSettings.timer_auto_start_enabled)
+
+    setResetKey((prev) => prev + 1)
+  }
 
   const queryClient = useQueryClient()
   const mutation = useMutation({
@@ -74,16 +91,19 @@ function Settings(props: SettingsFormProps) {
             label="Pomodoro duration"
             value={workDuration}
             setValue={setWorkDuration}
+            key={`work-duration-${resetKey}`}
           />
           <DurationSetting
             label="Short break duration"
             value={shortBreakDuration}
             setValue={setShortBreakDuration}
+            key={`short-break-duration-${resetKey}`}
           />
           <DurationSetting
             label="Long break duration"
             value={longBreakDuration}
             setValue={setLongBreakDuration}
+            key={`long-break-duration-${resetKey}`}
           />
           <NumberSetting
             label="Number of pomodoro cycles between long breaks"
@@ -118,6 +138,9 @@ function Settings(props: SettingsFormProps) {
         </SettingsSection>
       </div>
       <DialogFooter>
+        <DangerDialogButton type="button" onClick={setSettingsToDefault}>
+          Reset to default
+        </DangerDialogButton>
         <Dialog.Close asChild>
           <SecondaryDialogButton type="button">Cancel</SecondaryDialogButton>
         </Dialog.Close>

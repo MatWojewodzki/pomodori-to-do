@@ -42,4 +42,8 @@ impl SettingsService {
         self.settings_repository.set_settings(settings).await?;
         Ok(())
     }
+
+    pub async fn get_default_settings(&self) -> Result<Settings, ServiceError> {
+        Ok(Settings::default())
+    }
 }

@@ -28,3 +28,11 @@ pub async fn set_settings(
         .await?;
     Ok(())
 }
+
+#[tauri::command]
+pub async fn get_default_settings(
+    service: State<'_, SettingsService>,
+) -> Result<SettingsDto, AppError> {
+    let settings = service.get_default_settings().await?;
+    Ok(SettingsDto::from(settings))
+}
