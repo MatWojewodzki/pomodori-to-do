@@ -25,6 +25,7 @@ impl SettingsService {
         notifications_enabled: bool,
         auto_switch_active_task: bool,
         timer_skipping_enabled: bool,
+        timer_auto_start_enabled: bool,
     ) -> Result<(), ServiceError> {
         let settings = Settings {
             work_duration,
@@ -34,6 +35,7 @@ impl SettingsService {
             notifications_enabled,
             auto_switch_active_task,
             timer_skipping_enabled,
+            timer_auto_start_enabled,
         };
         self.task_repository.set_settings(settings).await?;
         Ok(())

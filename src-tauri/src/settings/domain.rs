@@ -6,6 +6,7 @@ pub struct Settings {
     pub notifications_enabled: bool,
     pub auto_switch_active_task: bool,
     pub timer_skipping_enabled: bool,
+    pub timer_auto_start_enabled: bool,
 }
 
 impl Default for Settings {
@@ -18,6 +19,7 @@ impl Default for Settings {
             notifications_enabled: true,
             auto_switch_active_task: true,
             timer_skipping_enabled: true,
+            timer_auto_start_enabled: false,
         }
     }
 }
