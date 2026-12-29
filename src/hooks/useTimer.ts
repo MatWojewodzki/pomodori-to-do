@@ -95,6 +95,7 @@ export default function useTimer() {
     short_break_duration: shortBreakDurationS,
     long_break_duration: longBreakDurationS,
     pomodori_between_long_breaks: pomodoriBetweenLongBreaks,
+    timer_auto_start_enabled: timerAutoStartEnabled,
   } = useSettings()
 
   const {
@@ -147,10 +148,10 @@ export default function useTimer() {
 
   const intervalRef = useRef<number | null>(null)
 
-  function start() {
+  const start = useCallback(() => {
     setStartTimestamp(Date.now())
     setPausedMsLeft(null)
-  }
+  }, [setStartTimestamp, setPausedMsLeft])
 
   function pause() {
     if (!startTimestamp) return
@@ -210,6 +211,9 @@ export default function useTimer() {
     setSecondsLeft(newDurationS)
 
     handleTimerFinish(timerType, newState, pomodoroCount)
+    if (timerAutoStartEnabled) {
+      start()
+    }
   }, [
     setStartTimestamp,
     setPomodoroCount,
@@ -220,6 +224,8 @@ export default function useTimer() {
     shortBreakDurationS,
     longBreakDurationS,
     handleTimerFinish,
+    timerAutoStartEnabled,
+    start,
   ])
 
   function skip() {
