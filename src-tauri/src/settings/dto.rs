@@ -10,6 +10,7 @@ pub struct SettingsDto {
     pub notifications_enabled: bool,
     pub auto_switch_active_task: bool,
     pub timer_skipping_enabled: bool,
+    pub timer_auto_start_enabled: bool,
 }
 
 impl From<Settings> for SettingsDto {
@@ -22,6 +23,7 @@ impl From<Settings> for SettingsDto {
             notifications_enabled: value.notifications_enabled,
             auto_switch_active_task: value.auto_switch_active_task,
             timer_skipping_enabled: value.timer_skipping_enabled,
+            timer_auto_start_enabled: value.timer_auto_start_enabled,
         }
     }
 }

@@ -23,6 +23,7 @@ pub async fn set_settings(
             settings.notifications_enabled,
             settings.auto_switch_active_task,
             settings.timer_skipping_enabled,
+            settings.timer_auto_start_enabled,
         )
         .await?;
     Ok(())

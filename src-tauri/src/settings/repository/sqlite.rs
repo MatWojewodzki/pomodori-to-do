@@ -14,6 +14,7 @@ struct SettingsRow {
     notifications_enabled: i32,
     auto_switch_active_task: i32,
     timer_skipping_enabled: i32,
+    timer_auto_start_enabled: i32,
 }
 
 pub struct SettingsRepositorySqlite {
@@ -42,6 +43,11 @@ impl SettingsRepositorySqlite {
             } else {
                 0
             },
+            timer_auto_start_enabled: if settings.timer_auto_start_enabled {
+                1
+            } else {
+                0
+            },
         }
     }
 
@@ -54,6 +60,7 @@ impl SettingsRepositorySqlite {
             notifications_enabled: row.notifications_enabled != 0,
             auto_switch_active_task: row.auto_switch_active_task != 0,
             timer_skipping_enabled: row.timer_skipping_enabled != 0,
+            timer_auto_start_enabled: row.timer_auto_start_enabled != 0,
         }
     }
 
@@ -74,8 +81,9 @@ impl SettingsRepositorySqlite {
                 pomodori_between_long_breaks,
                 notifications_enabled,
                 auto_switch_active_task,
-                timer_skipping_enabled)
-            VALUES (1, ?, ?, ?, ?, ?, ?, ?)
+                timer_skipping_enabled,
+                timer_auto_start_enabled)
+            VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?)
             ";
             let query = sqlx::query(q)
                 .bind(row.work_duration)
@@ -84,7 +92,8 @@ impl SettingsRepositorySqlite {
                 .bind(row.pomodori_between_long_breaks)
                 .bind(row.notifications_enabled)
                 .bind(row.auto_switch_active_task)
-                .bind(row.timer_skipping_enabled);
+                .bind(row.timer_skipping_enabled)
+                .bind(row.timer_auto_start_enabled);
             query.execute(&self.pools.writer).await?;
         }
         Ok(())
@@ -110,7 +119,8 @@ impl SettingsRepository for SettingsRepositorySqlite {
                 pomodori_between_long_breaks = ?,
                 notifications_enabled = ?,
                 auto_switch_active_task = ?,
-                timer_skipping_enabled = ?
+                timer_skipping_enabled = ?,
+                timer_auto_start_enabled = ?
             WHERE id = 1
         ";
         let query = sqlx::query(q)
@@ -120,7 +130,8 @@ impl SettingsRepository for SettingsRepositorySqlite {
             .bind(row.pomodori_between_long_breaks)
             .bind(row.notifications_enabled)
             .bind(row.auto_switch_active_task)
-            .bind(row.timer_skipping_enabled);
+            .bind(row.timer_skipping_enabled)
+            .bind(row.timer_auto_start_enabled);
         query.execute(&self.pools.writer).await?;
         Ok(())
     }
