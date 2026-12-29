@@ -4,16 +4,18 @@ use crate::settings::repository::SettingsRepository;
 use std::sync::Arc;
 
 pub struct SettingsService {
-    task_repository: Arc<dyn SettingsRepository>,
+    settings_repository: Arc<dyn SettingsRepository>,
 }
 
 impl SettingsService {
     pub fn new(task_repository: Arc<dyn SettingsRepository>) -> Self {
-        Self { task_repository }
+        Self {
+            settings_repository: task_repository,
+        }
     }
 
     pub async fn get_settings(&self) -> Result<Settings, ServiceError> {
-        Ok(self.task_repository.get_settings().await?)
+        Ok(self.settings_repository.get_settings().await?)
     }
 
     pub async fn set_settings(
@@ -37,7 +39,11 @@ impl SettingsService {
             timer_skipping_enabled,
             timer_auto_start_enabled,
         };
-        self.task_repository.set_settings(settings).await?;
+        self.settings_repository.set_settings(settings).await?;
         Ok(())
+    }
+
+    pub async fn get_default_settings(&self) -> Result<Settings, ServiceError> {
+        Ok(Settings::default())
     }
 }
