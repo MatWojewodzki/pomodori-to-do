@@ -168,7 +168,6 @@ export default function useTimer() {
 
   function resume() {
     if (!pausedMsLeft) return
-    console.log(workDurationS)
     setStartTimestamp(
       getInitialStartTimestamp(
         pausedMsLeft,
