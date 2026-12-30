@@ -38,7 +38,8 @@ function getMsLeft(
   shortBreakDurationS: number,
   longBreakDurationS: number,
   timerType: TimerType,
-  startTimestamp: number | null
+  startTimestamp: number | null,
+  pausedMsPassed: number | null
 ) {
   const durationMs = getDurationMs(
     workDurationS,
@@ -46,9 +47,8 @@ function getMsLeft(
     longBreakDurationS,
     timerType
   )
-
   if (!startTimestamp) return durationMs
-
+  if (pausedMsPassed) return durationMs - pausedMsPassed
   return durationMs - (Date.now() - startTimestamp)
 }
 
@@ -57,7 +57,8 @@ function getSecondsLeft(
   shortBreakDurationS: number,
   longBreakDurationS: number,
   timerType: TimerType,
-  startTimestamp: number | null
+  startTimestamp: number | null,
+  pausedMsPassed: number | null
 ) {
   return Math.ceil(
     getMsLeft(
@@ -65,28 +66,14 @@ function getSecondsLeft(
       shortBreakDurationS,
       longBreakDurationS,
       timerType,
-      startTimestamp
+      startTimestamp,
+      pausedMsPassed
     ) / 1000
   )
 }
 
-function getInitialStartTimestamp(
-  pausedMsLeft: number | null,
-  workDurationS: number,
-  shortBreakDurationS: number,
-  longBreakDurationS: number,
-  timerType: TimerType
-) {
-  return pausedMsLeft
-    ? Date.now() -
-        (getDurationMs(
-          workDurationS,
-          shortBreakDurationS,
-          longBreakDurationS,
-          timerType
-        ) -
-          pausedMsLeft)
-    : null
+function getInitialStartTimestamp(pausedMsPassed: number | null) {
+  return pausedMsPassed ? Date.now() - pausedMsPassed : null
 }
 
 export default function useTimer() {
@@ -105,18 +92,12 @@ export default function useTimer() {
     setTimerTypeToNext,
   } = useTimerType(TimerType.WORK, pomodoriBetweenLongBreaks)
 
-  const [pausedMsLeft, setPausedMsLeft] = useSessionStorage<number | null>(
-    'pausedMsLeft',
+  const [pausedMsPassed, setPausedMsPassed] = useSessionStorage<number | null>(
+    'pausedMsPassed',
     null
   )
 
-  const initialStartTimestamp = getInitialStartTimestamp(
-    pausedMsLeft,
-    workDurationS,
-    shortBreakDurationS,
-    longBreakDurationS,
-    timerType
-  )
+  const initialStartTimestamp = getInitialStartTimestamp(pausedMsPassed)
   const [startTimestamp, setStartTimestamp] = useSessionStorage<number | null>(
     'startTimestamp',
     initialStartTimestamp,
@@ -140,7 +121,8 @@ export default function useTimer() {
       shortBreakDurationS,
       longBreakDurationS,
       timerType,
-      startTimestamp
+      startTimestamp,
+      pausedMsPassed
     )
   )
 
@@ -150,39 +132,38 @@ export default function useTimer() {
 
   const start = useCallback(() => {
     setStartTimestamp(Date.now())
-    setPausedMsLeft(null)
-  }, [setStartTimestamp, setPausedMsLeft])
+    setPausedMsPassed(null)
+  }, [setStartTimestamp, setPausedMsPassed])
 
   function pause() {
     if (!startTimestamp) return
-    setPausedMsLeft(
-      getMsLeft(
-        workDurationS,
-        shortBreakDurationS,
-        longBreakDurationS,
-        timerType,
-        startTimestamp
-      )
-    )
-  }
-
-  function resume() {
-    if (!pausedMsLeft) return
-    setStartTimestamp(
-      getInitialStartTimestamp(
-        pausedMsLeft,
+    setPausedMsPassed(
+      getDurationMs(
         workDurationS,
         shortBreakDurationS,
         longBreakDurationS,
         timerType
-      )
+      ) -
+        getMsLeft(
+          workDurationS,
+          shortBreakDurationS,
+          longBreakDurationS,
+          timerType,
+          startTimestamp,
+          pausedMsPassed
+        )
     )
-    setPausedMsLeft(null)
+  }
+
+  function resume() {
+    if (!pausedMsPassed) return
+    setStartTimestamp(getInitialStartTimestamp(pausedMsPassed))
+    setPausedMsPassed(null)
   }
 
   function reset(newState: TimerType) {
     setStartTimestamp(null)
-    setPausedMsLeft(null)
+    setPausedMsPassed(null)
     setSecondsLeft(
       getDurationS(
         workDurationS,
@@ -232,33 +213,35 @@ export default function useTimer() {
     finishTimer()
   }
 
-  // useEffect(() => {
-  //   if (endTime) return
-  //   setSecondsLeft(
-  //     getDurationS(
-  //       workDurationS,
-  //       shortBreakDurationS,
-  //       longBreakDurationS,
-  //       timerType
-  //     )
-  //   )
-  // }, [
-  //   workDurationS,
-  //   shortBreakDurationS,
-  //   longBreakDurationS,
-  //   endTime,
-  //   setSecondsLeft,
-  //   timerType,
-  // ])
+  useEffect(() => {
+    setSecondsLeft(
+      getSecondsLeft(
+        workDurationS,
+        shortBreakDurationS,
+        longBreakDurationS,
+        timerType,
+        startTimestamp,
+        pausedMsPassed
+      )
+    )
+  }, [
+    setSecondsLeft,
+    workDurationS,
+    shortBreakDurationS,
+    longBreakDurationS,
+    timerType,
+    startTimestamp,
+    pausedMsPassed,
+  ])
 
   useEffect(() => {
-    if (!startTimestamp || pausedMsLeft) {
+    if (!startTimestamp || pausedMsPassed) {
       if (intervalRef.current) clearInterval(intervalRef.current)
       return
     }
 
     function updateTimeLeft() {
-      if (!startTimestamp || pausedMsLeft) {
+      if (!startTimestamp || pausedMsPassed) {
         if (intervalRef.current) clearInterval(intervalRef.current)
         return
       }
@@ -268,7 +251,8 @@ export default function useTimer() {
         shortBreakDurationS,
         longBreakDurationS,
         timerType,
-        startTimestamp
+        startTimestamp,
+        pausedMsPassed
       )
       if (newSecondsLeft <= 0) {
         if (intervalRef.current) clearInterval(intervalRef.current)
@@ -287,7 +271,7 @@ export default function useTimer() {
     shortBreakDurationS,
     longBreakDurationS,
     startTimestamp,
-    pausedMsLeft,
+    pausedMsPassed,
     timerType,
     pomodoroCount,
     handleTimerFinish,
@@ -306,7 +290,7 @@ export default function useTimer() {
     : null
 
   const isRunning = startTimestamp !== null
-  const isPaused = pausedMsLeft !== null
+  const isPaused = pausedMsPassed !== null
 
   const percentageCompleted = (1 - secondsLeft / durationS) * 100
 
